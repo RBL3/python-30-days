@@ -19,8 +19,14 @@ def count():
         print("请输入一个整数")
         return
 
-    print(a**2)
-    if a % 2 == 0:
+    double = a * 2
+    if double % 2 == 0:
+        print("是偶数")
+    else:
+        print("是奇数")
+
+    square = a**2
+    if square % 2 == 0:
         print("是偶数")
     else:
         print("是奇数")
@@ -38,7 +44,7 @@ def string():
 
     print(b.upper())
 
-    print(b.split(" "))
+    print(b.split())
 
 
 # string()
@@ -60,6 +66,11 @@ arr2 = [1, 2, 3]
 print(arr1 == arr2)  # True
 print(arr1 is arr2)  # False
 
+# == 比较两个对象值是否相等
+# is 比较两个对象是否是同一个对象
+# 判断 None 时使用 is None。
+
+
 ### L2：用户信息录入
 # 编写程序，依次读取用户的姓名、年龄和城市，最后格式化输出：
 # 用户 Berlin，年龄 30 岁，来自 Singapore。
@@ -74,33 +85,35 @@ print(arr1 is arr2)  # False
 # 今天暂时不要求掌握 try/except；遇到非法年龄输入，可以先提示用户输入合法整数。异常处理会在 Day 5 系统学习。
 def user_info():
     while True:
-        name = input("请输入姓名：")
-        if name.strip() == "":
+        name = input("请输入姓名：").strip()
+        if name == "":
             print("检查到未输入姓名")
             name = input("请输入姓名：")
             continue
         break
     while True:
-        age = input("请输入年龄：")
-        if age.strip() == "":
+        age = input("请输入年龄：").strip()
+        if age == "":
             print("检查到未输入年龄")
             age = input("请输入年龄：")
             continue
-        if type(int(age)) is not int:
+        try:
+            age_num = int(age)
+            break
+        except ValueError:
             print("年龄不合法")
             age = input("请输入年龄：")
             continue
-        break
     while True:
-        city = input("请输入城市：")
-        if city.strip() == "":
+        city = input("请输入城市：").strip()
+        if city == "":
             print("检查到未输入城市")
             city = input("请输入城市：")
             continue
         break
 
-    print(f"用户 {name}，年龄 {age} 岁，来自 {city}。")
-    return name, age, city
+    print(f"用户 {name}，年龄 {age_num} 岁，来自 {city}。")
+    return name, age_num, city
 
 
 # user_info()
@@ -115,20 +128,24 @@ def user_info():
 # 5. 允许用户选择是否再录入一位用户。
 
 
-def add_user():
+def add_user_info():
     name, age, city = user_info()
     # 根据年龄生成成年状态文案
     status = "成年" if int(age) >= 18 else "未成年"
     print(f"用户 {name}，年龄 {age} 岁，来自 {city}，{status}。")
 
+
+def add_user():
+    add_user_info()
     while True:
         choice = input("是否再录入一位用户？（y/n）：")
-        if choice.strip() == "n":
-            break
-        if choice.strip() != "y":
-            print("请输入 y 或 n")
+        if choice.lower().strip() == "y":
+            add_user_info()
             continue
-        add_user()
+        if choice.lower().strip() == "n":
+            print("录入录入完成")
+            break
+        print("输入错误，请重新输入")
 
 
-# add_user()
+add_user()
