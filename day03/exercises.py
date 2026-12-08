@@ -221,7 +221,6 @@ products = [
     {"name": "Monitor", "price": 1299.0, "stock": 5},
 ]
 
-products.extend
 
 # def discount_fn(price: float) -> float:
 #     return round(price * (1 - 0.75), 2)

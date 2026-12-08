@@ -235,13 +235,18 @@ class Product:
 
     @classmethod
     def from_dict(cls, data: dict) -> "Product":
-        if "name" not in data or "price" not in data or "stock" not in data:
-            raise ValueError("数据格式错误")
-        if not cls.is_valid_price(data["price"]):
-            raise ValueError("价格必须大于等于 0")
-        if isinstance(data["stock"], str) or data["stock"] < 0:
-            raise ValueError("库存必须是非负整数")
-        return cls(**data)
+        if not isinstance(data, dict):
+            raise TypeError("商品数据必须是字典")
+
+        required_fields = {"name", "price", "stock"}
+
+        if set(data.keys()) != required_fields:
+            raise ValueError("商品数据字段不正确")
+
+        try:
+            return cls(**data)
+        except (TypeError, KeyError) as exc:
+            raise ValueError("商品数据格式错误") from exc
 
     @staticmethod
     def is_valid_price(price: float) -> bool:
