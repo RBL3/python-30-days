@@ -27,6 +27,7 @@
 # get_statement 返回流水副本，调用方修改返回列表不能影响账户内部流水。
 # 验收示例：创建余额 100 的账户，存入 50，再取出 30，余额应为 120，流水有两条；尝试取出 200 应失败且余额仍为 120
 
+from copy import deepcopy
 from dataclasses import dataclass
 from typing import Literal, TypedDict
 
@@ -39,7 +40,8 @@ class Statement(TypedDict):
 
 class BankAccount:
     def __init__(self, owner: str, initial_balance: float = 0.0):
-        if owner.strip() == "":
+        # 错误笔记 isinstance用于判断类型
+        if not isinstance(owner, str) or owner.strip() == "":
             raise ValueError("账户持有人姓名不能为空")
         if initial_balance < 0:
             raise ValueError("初始金额不能为负数")
@@ -68,7 +70,8 @@ class BankAccount:
         return self.__balance
 
     def get_statement(self) -> list[Statement]:
-        return self.__statement.copy()
+        # 错误笔记deepcopy用于深拷贝
+        return deepcopy(self.__statement)
 
     @property
     def balance(self) -> float:
@@ -123,18 +126,18 @@ print(my_wallet.get_statement())
 
 class Employee:
     def __init__(self, name: str, base_salary: float):
-        if name.strip() == "":
+        if not isinstance(name, str) or name.strip() == "":
             raise ValueError("姓名不能为空")
         if base_salary < 0:
             raise ValueError("基础工资不能为负数")
         self.name = name
-        self.__base_salary = base_salary
+        self._base_salary = base_salary
 
     def calculate_salary(self) -> float:
-        return self.__base_salary
+        return self._base_salary
 
     def describe(self) -> str:
-        return f"{self.name} 的基础工资为 {self.__base_salary}"
+        return f"{self.name} 的基础工资为 {self._base_salary}"
 
 
 class Developer(Employee):
@@ -150,7 +153,7 @@ class Developer(Employee):
         self.bonus = bonus
 
     def calculate_salary(self) -> float:
-        return self.__base_salary + self.bonus
+        return self._base_salary + self.bonus
 
     def describe(self) -> str:
         return f"{super().describe()} 开发语言为 {self.language} 奖金为 {self.bonus}"
@@ -215,6 +218,21 @@ class Product:
     price: float
     stock: int
 
+    # 错误笔记 __post_init__ 可以拦截传参错误
+    def __post_init__(self):
+        if not isinstance(self.name, str) or not self.name.strip():
+            raise ValueError("商品名称不能为空")
+
+        if not Product.is_valid_price(self.price):
+            raise ValueError("商品价格不能为负数")
+
+        if (
+            isinstance(self.stock, bool)
+            or not isinstance(self.stock, int)
+            or self.stock < 0
+        ):
+            raise ValueError("库存必须是非负整数")
+
     @classmethod
     def from_dict(cls, data: dict) -> "Product":
         if "name" not in data or "price" not in data or "stock" not in data:
@@ -270,7 +288,13 @@ class ShoppingCart:
         return round(total, 2)
 
     def get_items(self) -> list[dict]:
-        return self.__products.copy()
+        # 错误笔记
+        return deepcopy(
+            [
+                {"product": item["product"], "quantity": item["quantity"]}
+                for item in self.__products.values()
+            ]
+        )
 
 
 my_cart = ShoppingCart()
