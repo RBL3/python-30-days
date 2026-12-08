@@ -35,8 +35,6 @@ def save_config(config: dict[str, Any], path: Path) -> None:
     # 先判断config的类型
     if not isinstance(config, dict):
         raise TypeError("传入的数据非字典")
-    if len(config.keys()) <= 0:
-        raise ValueError("不要写入空字典")
 
     # 检测文件是否存在
     if not json_file.exists():
@@ -52,7 +50,7 @@ def save_config(config: dict[str, Any], path: Path) -> None:
         raise ValueError("json不合法")
 
 
-def load_config(path: str) -> None:
+def load_config(path: str) -> dict[str, Any]:
     print("读取配置")
 
     json_file = Path(path)
@@ -61,14 +59,14 @@ def load_config(path: str) -> None:
         raise FileNotFoundError("文件不存在")
 
     try:
-        with json_file.open("r") as f:
+        with json_file.open("r", encoding="utf-8") as f:
             conf = json.load(f)
             if not isinstance(conf, dict):
                 raise ValueError("不是字典")
 
             return conf
     except json.JSONDecodeError as err:
-        raise ValueError(f"格式错误{err}")
+        raise ValueError("格式错误") from err
     except UnicodeDecodeError:
         raise ValueError("文件错误")
     except OSError:
@@ -78,6 +76,20 @@ def load_config(path: str) -> None:
 if __name__ == "__main__":
     # map = {"name": "1"}
     # save_config({}, "./data/config.json")
+    try:
+        j = load_config("./data/config_error_fmt.json")
+        print(j)
+    except ValueError as err:
+        print("配置文件错误：", err)
 
-    j = load_config("./data/config_error_fmt.json")
-    print(j)
+        # 查看异常类型
+        print("异常类型：", type(err).__name__)
+
+        # 查看显式异常原因
+        print("cause：", err.__cause__)
+
+        # 查看隐式异常上下文
+        print("context：", repr(err.__context__))
+
+        # 是否抑制上下文展示
+        print("suppress_context：", err.__suppress_context__)
