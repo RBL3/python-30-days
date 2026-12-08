@@ -40,14 +40,10 @@ def save_config(config: dict[str, Any], path: Path) -> None:
     if not json_file.exists():
         print("文件不存在, 我将创建")
         json_file.parent.mkdir(parents=True, exist_ok=True)
-        json_file.touch(exist_ok=True)
+        # json_file.touch(exist_ok=True)
 
-    try:
-        with json_file.open("w", encoding="utf-8") as f:
-            json.dump(config, f, ensure_ascii=False, indent=2)
-
-    except json.JSONDecodeError:
-        raise ValueError("json不合法")
+    with json_file.open("w", encoding="utf-8") as f:
+        json.dump(config, f, ensure_ascii=False, indent=2)
 
 
 def load_config(path: str) -> dict[str, Any]:
@@ -69,13 +65,11 @@ def load_config(path: str) -> dict[str, Any]:
         raise ValueError("格式错误") from err
     except UnicodeDecodeError:
         raise ValueError("文件错误")
-    except OSError:
-        raise ValueError("文件错误")
 
 
 if __name__ == "__main__":
-    # map = {"name": "1"}
-    # save_config({}, "./data/config.json")
+    map = {"name": "1"}
+    save_config({}, "./data1/config.json")
     try:
         j = load_config("./data/config_error_fmt.json")
         print(j)
