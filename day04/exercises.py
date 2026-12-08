@@ -239,7 +239,7 @@ class Product:
             raise ValueError("数据格式错误")
         if not cls.is_valid_price(data["price"]):
             raise ValueError("价格必须大于等于 0")
-        if data["stock"] < 0:
+        if isinstance(data["stock"], str) or data["stock"] < 0:
             raise ValueError("库存必须是非负整数")
         return cls(**data)
 
@@ -264,7 +264,7 @@ class ShoppingCart:
         self.__products: dict[str, ShoppingCartItem] = {}
 
     def add_product(self, product: Product, quantity: int = 1) -> None:
-        if quantity <= 0:
+        if isinstance(quantity, bool) or not isinstance(quantity, int) or quantity <= 0:
             raise ValueError("添加数量必须大于正整数")
         target_product = self.__products.get(product.name, None)
         if target_product is None:
@@ -305,8 +305,8 @@ my_cart.add_product(Product.from_dict({"name": "Mouse", "price": 99, "stock": 20
 print(my_cart.calculate_total())
 print(my_cart.get_items())
 
-my_cart.add_product(
-    Product.from_dict({"name": "Keyboard", "price": 299, "stock": 10}), 9
-)
-print(my_cart.calculate_total())
-print(my_cart.get_items())
+# my_cart.add_product(
+#     Product.from_dict({"name": "Keyboard", "price": 299, "stock": 10}), 9
+# )
+# print(my_cart.calculate_total())
+# print(my_cart.get_items())
