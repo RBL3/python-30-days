@@ -1,0 +1,18 @@
+# 项目仅使用 Python 标准库。
+[project]
+name = "simple-agent"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = []
+
+# uv 将 src 下的包安装到项目虚拟环境，使 python -m 能找到它。
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# 将 uv 缓存保存在 task3 内。
+[tool.uv]
+cache-dir = ".uv-cache"

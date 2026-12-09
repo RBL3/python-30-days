@@ -1,0 +1,6 @@
+order_id,product,quantity,unit_price
+A001,Keyboard,2,199.5
+A002,Mouse,3,50
+A003,Keyboard,1,199.5
+A004,Monitor,0,800
+A005,Mouse,2,invalid

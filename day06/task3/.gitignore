@@ -1,0 +1,9 @@
+# 忽略敏感配置和本地运行产物。
+.env
+.venv/
+.uv-cache/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
