@@ -7,7 +7,9 @@ class Service:
         self.__repository = Repository()
 
     def create_user(self, username: str, email: str) -> User:
-        id = len(self.__repository.get_all()) + 1
+        users = self.__repository.get_all()
+
+        id = max((user.user_id for user in users), default=0) + 1
         new_user = User(id, username, email)
         self.__repository.add(new_user)
         return new_user

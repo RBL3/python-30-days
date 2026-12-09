@@ -1,5 +1,6 @@
-from imaplib import ParseFlags
+import csv
 import json
+from imaplib import ParseFlags
 from pathlib import Path
 from typing import Any
 
@@ -32,23 +33,18 @@ from typing import Any
 def save_config(config: dict[str, Any], path: Path) -> None:
     json_file = Path(path)
 
-    print(config)
     # 先判断config的类型
     if not isinstance(config, dict):
         raise TypeError("传入的数据非字典")
 
     # 检测文件是否存在
-    if not json_file.exists():
-        print("文件不存在, 我将创建")
-        json_file.parent.mkdir(parents=True, exist_ok=True)
-        # json_file.touch(exist_ok=True)
+    json_file.parent.mkdir(parents=True, exist_ok=True)
 
     with json_file.open("w", encoding="utf-8") as f:
         json.dump(config, f, ensure_ascii=False, indent=2)
 
 
 def load_config(path: Path) -> dict[str, Any]:
-    print("读取配置")
 
     json_file = Path(path)
 
@@ -64,8 +60,8 @@ def load_config(path: Path) -> dict[str, Any]:
             return conf
     except json.JSONDecodeError as err:
         raise ValueError("格式错误") from err
-    except UnicodeDecodeError:
-        raise ValueError("文件错误")
+    except UnicodeDecodeError as err:
+        raise ValueError("文件错误") from err
 
 
 # 题目 2：CSV 订单数据分析器
@@ -122,7 +118,7 @@ def analyze_orders(path: Path) -> dict[str, Any]:
 
     for idx, line in enumerate(lines):
         line = line.strip()
-        fields = line.split(",")
+        fields = csv.DictReader(f)
         if not isinstance(fields, list):
             raise ValueError("数据格式错误")
 
@@ -166,7 +162,7 @@ def analyze_orders(path: Path) -> dict[str, Any]:
             invalid_rows.append(idx + 2)
             continue
         else:
-            if not isinstance(unit_price, (int, float)) or unit_price <= 0:
+            if not isinstance(unit_price, (int, float)) or unit_price < 0:
                 invalid_rows.append(idx + 2)
                 continue
 
@@ -181,11 +177,10 @@ def analyze_orders(path: Path) -> dict[str, Any]:
             product_amounts[product_name] = 0.0
         product_amounts[product_name] += quantity * unit_price
 
-    else:
         return {
             "order_count": order_count,
             "total_quantity": total_quantity,
-            "total_amount": total_amount,
+            "total_amount": round(total_amount, 2),
             "invalid_rows": invalid_rows,
             "product_amounts": {
                 product_name: round(amount, 2)
@@ -245,7 +240,7 @@ def analyze_log(path: Path) -> dict[str, int]:
                     pass
 
     except FileNotFoundError:
-        raise FileNotFoundError("文件不存在")
+        raise
     except (OSError, UnicodeDecodeError) as err:
         raise LogReadError(path) from err
 
